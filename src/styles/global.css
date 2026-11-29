@@ -40,6 +40,9 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   main :not(.overflow-x-auto) > table { display: block; }
   .tableau-defile { box-shadow: inset -14px 0 12px -12px rgb(0 0 0 / .3); }
   .tableau-defile.fin { box-shadow: none; }
+  [data-indice-defilement]::before { content: attr(data-indice-defilement); display: block; position: sticky; left: 0; width: max-content; margin-bottom: .15rem; font-size: .8rem; line-height: 1.25; color: #475569; }
+  /* l'indice prend la place de la marge haute : il reste collé à son tableau (rythme ≤ 48 px, check-layout) */
+  main table[data-indice-defilement], main .overflow-x-auto[data-indice-defilement] { margin-top: .75rem; }
 }
 
 /* Fiches empilées (testeurs naïfs du 2026-11-08, lib/tableaux.ts) : le défilement avec ombre ne
@@ -136,6 +139,8 @@ header > div[class*="fixed"][class*="h-1"] { background:#012169; }
 header nav[aria-label] { background:#012169; border-bottom:5px solid #E4002B; backdrop-filter:none; box-shadow:none; }
 header nav[aria-label] :is(a,span,button,summary,svg):not(#mobile-menu *):not(.nav-dropdown-panel *) { color:#fff; }
 header nav[aria-label] a[class*="border"]:not(#mobile-menu *):not(.nav-dropdown-panel *) { border-color:rgba(255,255,255,.8); background:transparent; }
+/* Bouton de menu survolé ou ouvert : voile clair sur l'en-tête plein (le hover:bg-navy-50 d'origine mettait le libellé blanc sur blanc) */
+header nav[aria-label] .nav-dropdown-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(255,255,255,.16); }
 header nav[aria-label] img { background:#fff; border-radius:8px; padding:2px; }
 header nav[aria-label] .nav-dropdown-panel, header nav[aria-label] #mobile-menu { background:#fff; }
 header nav[aria-label] :is(.nav-dropdown-panel, #mobile-menu) :is(a,span,button,p,li,summary) { color:#0F172A; }

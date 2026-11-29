@@ -51,7 +51,7 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
   return (
     <div className="rounded-xl border border-navy-200 bg-white p-4 sm:p-5">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <form data-simulateur className="grid content-start grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <form data-simulateur className="grid content-start grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:sticky lg:top-20 lg:self-start" onSubmit={(e) => e.preventDefault()}>
           {main.map(field)}
           {adv.length > 0 && (
             <details className="sm:col-span-2 rounded-lg border border-navy-200 px-3 py-2">

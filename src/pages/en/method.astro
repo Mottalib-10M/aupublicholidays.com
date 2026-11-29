@@ -17,8 +17,8 @@ const act = K.actRules(2027), nt = K.ntRules(2027);
 const p5 = K.plan('nsw', 2027, 5);
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[webPageSchema({ name: title, description, path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Method', path }])]} breadcrumbs={[{ label: 'Method' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Method: how the dates are found and checked</h1></header>
   <article class="prose prose-slate max-w-none">
-    <h1>Method: how the dates are found and checked</h1>
     <p>Every tool and every sentence on this site reads the same engine, in your browser. Below, for each part, the rule we follow, its source and how we test it. Sources read on {dLong(K.READ_ON)}.</p>
     <h2>Five states: the list as published</h2>
     <p>For New South Wales, Queensland, Western Australia and South Australia we copy the list that the state government publishes, date by date, with its notes: <Fragment set:html={s('nsw-ph', 'NSW')} />, <Fragment set:html={s('qld-ph', 'Queensland')} />, <Fragment set:html={s('wa-ph', 'Western Australia')} /> and <Fragment set:html={s('sa-ph', 'South Australia (SafeWork SA)')} />. The Victorian business page could not be checked directly, so Victoria comes from the <Fragment set:html={s('mcv-2026', '2026')} /> and <Fragment set:html={s('mcv-2027', '2027')} /> calendars of the Magistrates’ Court of Victoria, which mark every public holiday. A year a state has not yet published, such as NSW and Victoria in 2028, is shown as “not yet published”: nothing is guessed.</p>

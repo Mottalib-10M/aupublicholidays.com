@@ -43,7 +43,7 @@ export default function Countdown({ lang, state: s0, methodHref, idPrefix = 'c' 
   return (
     <div className="rounded-xl border border-navy-200 bg-white p-4 sm:p-5">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <form data-simulateur className="grid content-start grid-cols-1 gap-x-4 gap-y-3" onSubmit={(e) => e.preventDefault()}>
+        <form data-simulateur className="grid content-start grid-cols-1 gap-x-4 gap-y-3 lg:sticky lg:top-20 lg:self-start" onSubmit={(e) => e.preventDefault()}>
           <SelectField id={`${idPrefix}-state`} label="Your state or territory" value={state} onChange={(v) => { setState(v as State); setMoved(true); }} options={STATES.map((g) => ({ value: g, label: STATE_NAME[g] }))} />
           <div className="rounded-lg border border-accent-200 bg-accent-50 px-4 py-3" data-chrome>
             <p className="text-sm font-medium text-navy-700">{next ? `Time left until ${next.name} ${next.date.slice(0, 4)}` : 'No later date published yet'}</p>
