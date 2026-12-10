@@ -10,6 +10,6 @@ import * as D from './engine/days';
 import * as H from './engine/holidays';
 import * as Lv from './engine/leave';
 import * as Tm from './engine/terms';
-import { LAST_UPDATED } from '../data/site-config';
-export const KIT = { P, ...D, ...H, ...Lv, ...Tm, READ_ON: LAST_UPDATED };
+// Day the official sources were last read against the data (audit of 2026-12-10), not the commit date.
+export const KIT = { P, ...D, ...H, ...Lv, ...Tm, READ_ON: '2026-12-10' };
 export type Kit = typeof KIT;

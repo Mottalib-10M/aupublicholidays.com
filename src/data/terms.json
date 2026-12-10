@@ -1,5 +1,5 @@
 {
- "_note": "Government school term dates (first and last day for students), read on 2026-11-13. SA terms are derived from the school holiday periods published by SafeWork SA (a term ends on the Friday before a break and starts on the Monday after it); the school year start comes from the same page. NSW = Eastern division. ACT and NT pages refused automated reading: not shown.",
+ "_note": "Government school term dates (first and last day for students), read on 2026-11-13. SA terms are derived from the school holiday periods published by SafeWork SA (a term ends on the Friday before a break and starts on the Monday after it); the school year start comes from the same page. NSW = Eastern division. ACT = act.gov.au page read on 2026-12-10, term 1 from the first day for continuing students (new students start a day earlier). NT page refused automated reading: not shown.",
  "nsw": { "from": ["nsw-terms-2026", "nsw-terms-2027"], "years": {
   "2026": [["2026-02-02","2026-04-02"],["2026-04-22","2026-07-03"],["2026-07-21","2026-09-25"],["2026-10-13","2026-12-17"]],
   "2027": [["2027-02-03","2027-04-09"],["2027-04-29","2027-07-02"],["2027-07-20","2027-09-24"],["2027-10-11","2027-12-17"]]
@@ -26,5 +26,9 @@
  "tas": { "from": ["tas-terms"], "years": {
   "2026": [["2026-02-05","2026-04-17"],["2026-05-04","2026-07-10"],["2026-07-27","2026-10-02"],["2026-10-19","2026-12-18"]],
   "2027": [["2027-02-04","2027-04-09"],["2027-04-26","2027-07-02"],["2027-07-19","2027-09-24"],["2027-10-11","2027-12-16"]]
+ } },
+ "act": { "from": ["act-cmtedd"], "years": {
+  "2026": [["2026-02-02","2026-04-02"],["2026-04-21","2026-07-03"],["2026-07-21","2026-09-25"],["2026-10-13","2026-12-18"]],
+  "2027": [["2027-02-02","2027-04-09"],["2027-04-28","2027-07-02"],["2027-07-20","2027-09-24"],["2027-10-12","2027-12-17"]]
  } }
 }

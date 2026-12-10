@@ -10,7 +10,8 @@ export const CURRENCY = 'AUD';
 export const YEAR = 2027;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-11-13';
+// Date du dernier commit qui touche le contenu, écrite par scripts/date-maj.mjs au prebuild (MASTERFACTORY IV.8.2).
+export { date as LAST_UPDATED } from './date-maj.json';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of public holiday, long weekend and school term planners for the eight Australian states and territories, built from state government lists and holiday Acts"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners turns the holiday lists published by each Australian state, and the holiday Acts behind them, into planners you can use: which day is off in your state or show district, which long weekends 2027 brings, how many annual leave days buy a week off, and when school terms end. Each date names the government page or section of the Act it was read on. We are not a government agency, an employer body or a union, and we do not decide whether you get a day off: your award or agreement does."};

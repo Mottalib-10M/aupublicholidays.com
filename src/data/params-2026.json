@@ -77,6 +77,12 @@
     "en": "Business Victoria — Public holidays in Victoria for 2027"
    }
   },
+  "vic-business-2028": {
+   "url": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2028",
+   "label": {
+    "en": "Business Victoria — Public holidays in Victoria for 2028"
+   }
+  },
   "vic-copyright": {
    "url": "https://www.vic.gov.au/copyright",
    "label": {
@@ -102,7 +108,7 @@
    }
   },
   "act-cmtedd": {
-   "url": "https://www.cmtedd.act.gov.au/communication/holidays",
+   "url": "https://www.act.gov.au/living-in-the-act/public-holidays-school-terms-and-daylight-saving",
    "label": {
     "en": "ACT Government — Public holidays, school terms and daylight saving"
    }
@@ -174,15 +180,9 @@
    }
   },
   "tas-terms": {
-   "url": "https://www.decyp.tas.gov.au/about-us/term-dates/",
+   "url": "https://www.decyp.tas.gov.au/learning/term-dates/",
    "label": {
     "en": "Tasmanian Department for Education, Children and Young People — School terms and holidays"
-   }
-  },
-  "act-terms": {
-   "url": "https://www.education.act.gov.au/public-school-life/term-dates-and-public-holidays",
-   "label": {
-    "en": "ACT Education Directorate — Term dates and public holidays"
    }
   },
   "nt-terms": {

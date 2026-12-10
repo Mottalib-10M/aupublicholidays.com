@@ -27,6 +27,6 @@ ${h.mini('day', { t: "King's Birthday in your state", d: { h: 6, st: 2 }, e: "Sh
 <h2>A long weekend in winter or spring</h2>
 <p>In the six June states the long weekend runs from ${h.day(K.addDays(k, -2))} to ${h.day(k)}. In the ACT it comes two weeks after Reconciliation Day, so Canberra gets two winter long weekends. Queensland's October date lines up with the end of the spring school holidays, while Western Australia's falls inside them. The ${h.a('long-weekends-2027', 'long weekends')} page puts them in order.</p>
 <h2>What changes in 2028</h2>
-<p>The 2028 lists published so far show the June date in South Australia, Tasmania, the ACT and the Northern Territory (${h.day(F('sa', 'kings', 2028))}), ${h.day(F('qld', 'kings', 2028))} in Queensland, and a change in Western Australia, which moves the King's Birthday to June and WA Day to November. NSW and Victoria have not published 2028 yet; see ${h.a('public-holidays-2028', 'public holidays 2028')}.</p>`,
+<p>The 2028 lists published so far show the June date in Victoria, South Australia, Tasmania, the ACT and the Northern Territory (${h.day(F('sa', 'kings', 2028))}), ${h.day(F('qld', 'kings', 2028))} in Queensland, and a change in Western Australia, which moves the King's Birthday to June and WA Day to November. NSW has not published 2028 yet; see ${h.a('public-holidays-2028', 'public holidays 2028')}.</p>`,
   },
 });

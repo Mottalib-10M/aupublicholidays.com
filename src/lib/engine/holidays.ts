@@ -3,9 +3,9 @@
  *
  * - NSW, VIC, QLD, WA, SA: the dates exactly as each government publishes them (src/data/listed.json, read on
  *   2026-11-13). A year that a state has not published is `null`: nothing is guessed.
- * - TAS, ACT, NT: their government pages refused automated reading, so the engine applies the rules written in the
- *   holiday Act of each (Statutory Holidays Act 2000 s 4 and Sch 1, Holidays Act 1958 s 3, Public Holidays Act 1981
- *   Sch 2). Days that a minister declares each year by notice are not in an Act and are not shown.
+ * - TAS, ACT, NT: the engine applies the rules written in the holiday Act of each (Statutory Holidays Act 2000 s 4
+ *   and Sch 1, Holidays Act 1958 s 3, Public Holidays Act 1981 Sch 2). Days that a minister declares each year by
+ *   notice are not in an Act and are not shown. ACT 2026-2029 checked against act.gov.au on 2026-12-10 (tests).
  */
 import L from '../../data/listed.json';
 import { easterSunday, nthWeekday, addDays, wdOf, fromIso, toIso, dayNum } from './days';
@@ -78,7 +78,8 @@ export function actRules(y: number): Hol[] {
   const au = `${y}-01-26`; out.push(sat(au) || sun(au) ? mk('act', 'australia', nextMon(au), 'obs') : mk('act', 'australia', au));
   out.push(mk('act', 'canberra', nthWeekday(y, 3, 1, 2)));
   out.push(mk('act', 'goodfri', addDays(e, -2)), mk('act', 'eastersat', addDays(e, -1)), mk('act', 'eastersun', e), mk('act', 'eastermon', addDays(e, 1)));
-  const an = `${y}-04-25`; out.push(sun(an) ? mk('act', 'anzac', addDays(an, 1), 'obs') : mk('act', 'anzac', an));
+  // act.gov.au (read 2026-12-10): 2026 « Saturday 25 and Monday 27 April », 2027 « Sunday 25 and Monday 26 April ».
+  const an = `${y}-04-25`; out.push(mk('act', 'anzac', an)); if (sat(an) || sun(an)) out.push(mk('act', 'anzac', nextMon(an), 'sub'));
   const rc = `${y}-05-27`; out.push(mk('act', 'reconciliation', wdOf(rc) === 1 ? rc : nextMon(rc)));
   out.push(mk('act', 'kings', nthWeekday(y, 6, 1, 2)));
   out.push(mk('act', 'labour', nthWeekday(y, 10, 1, 1)));
@@ -119,7 +120,7 @@ export function basis(st: State, y: number): Basis | null {
 }
 /** Source key (params-2026.json) of a state-year. */
 export function sourceOf(st: State, y: number): string {
-  if (st === 'tas') return 'tas-act'; if (st === 'act') return 'act-act'; if (st === 'nt') return 'nt-act';
+  if (st === 'tas') return 'tas-act'; if (st === 'act') return 'act-cmtedd'; if (st === 'nt') return 'nt-act';
   const f = LISTED[st].from; return typeof f === 'string' ? f : (f[String(y)] ?? Object.values(f)[0]);
 }
 /** Every holiday of a state-year (full days, part days, area days, bank days), by date; null if unknown. */

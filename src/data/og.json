@@ -1,12 +1,12 @@
 {
- "accent": "#0F5C4A",
+ "accent": "#0f172a",
  "symbol": "PH",
  "variants": [
   {
    "file": "og-en.png",
    "title": "Public holidays 2027\nby state, with long weekends",
    "subtitle": "NSW · VIC · QLD · WA · SA · TAS · ACT · NT · show days · school terms",
-   "badge": "State government lists and holiday Acts · read 13 November 2026",
+   "badge": "State government lists and holiday Acts · read 10 December 2026",
    "brand": "AU Public Holidays"
   }
  ]

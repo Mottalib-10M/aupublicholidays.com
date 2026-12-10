@@ -35,9 +35,9 @@ describe('Published lists (NSW, VIC, QLD, WA, SA)', () => {
       if (h.flag === 'sub') expect([1, 2]).toContain(wdOf(h.date));
     }
   });
-  it('NSW and VIC 2028 are not invented', () => {
+  it('NSW 2028 is not invented; VIC 2028 as Business Victoria publishes it', () => {
     expect(holidays('nsw', 2028)).toBeNull();
-    expect(holidays('vic', 2028)).toBeNull();
+    expect(dates(holidays('vic', 2028)!)).toEqual(['2028-01-01', '2028-01-03', '2028-01-26', '2028-03-13', '2028-04-14', '2028-04-15', '2028-04-16', '2028-04-17', '2028-04-25', '2028-06-12', '2028-11-07', '2028-12-25', '2028-12-26']);
     expect(basis('qld', 2029)).toBeNull();
   });
 });
@@ -46,9 +46,16 @@ describe('Rules from the Acts (TAS, ACT, NT)', () => {
     const a = actRules(2027);
     expect(a.find((h) => h.id === 'canberra')!.date).toBe('2027-03-08');
     expect(a.find((h) => h.id === 'reconciliation')!.date).toBe('2027-05-31');
-    expect(a.find((h) => h.id === 'anzac')!.date).toBe('2027-04-26');
-    expect(dates(a.filter((h) => h.flag === 'sub'))).toEqual(['2027-12-27', '2027-12-28']);
+    expect(dates(a.filter((h) => h.id === 'anzac'))).toEqual(['2027-04-25', '2027-04-26']);
+    expect(dates(actRules(2026).filter((h) => h.id === 'anzac'))).toEqual(['2026-04-25', '2026-04-27']);
+    expect(dates(a.filter((h) => h.flag === 'sub'))).toEqual(['2027-04-26', '2027-12-27', '2027-12-28']);
     expect(actRules(2028).find((h) => h.id === 'newyear' && h.flag === 'sub')!.date).toBe('2028-01-03');
+  });
+  it('ACT 2026-2028 = the act.gov.au lists (read 2026-12-10), full days only', () => {
+    const off = (y: number) => dates(actRules(y).filter((h) => h.off));
+    expect(off(2026)).toEqual(['2026-01-01', '2026-01-26', '2026-03-09', '2026-04-03', '2026-04-04', '2026-04-05', '2026-04-06', '2026-04-25', '2026-04-27', '2026-06-01', '2026-06-08', '2026-10-05', '2026-12-25', '2026-12-26', '2026-12-28']);
+    expect(off(2027)).toEqual(['2027-01-01', '2027-01-26', '2027-03-08', '2027-03-26', '2027-03-27', '2027-03-28', '2027-03-29', '2027-04-25', '2027-04-26', '2027-05-31', '2027-06-14', '2027-10-04', '2027-12-25', '2027-12-26', '2027-12-27', '2027-12-28']);
+    expect(off(2028)).toEqual(['2028-01-01', '2028-01-03', '2028-01-26', '2028-03-13', '2028-04-14', '2028-04-15', '2028-04-16', '2028-04-17', '2028-04-25', '2028-05-29', '2028-06-12', '2028-10-02', '2028-12-25', '2028-12-26']);
   });
   it('NT 2027: May Day 3 May, Picnic Day 2 August, part-day eves', () => {
     const n = ntRules(2027);
@@ -91,8 +98,9 @@ describe('Leave tools', () => {
 });
 describe('Terms and local holidays', () => {
   it('four terms, breaks in order', () => {
-    for (const st of ['nsw', 'vic', 'qld', 'wa', 'sa', 'tas'] as const) { const t = terms(st, 2027)!; expect(t.length).toBe(4); for (const x of t) { expect(x.end > x.start).toBe(true); expect(wdOf(x.start)).toBeGreaterThan(0); } expect(breaks(st, 2027)!.length).toBeGreaterThanOrEqual(3); }
-    expect(terms('act', 2027)).toBeNull();
+    for (const st of ['nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act'] as const) { const t = terms(st, 2027)!; expect(t.length).toBe(4); for (const x of t) { expect(x.end > x.start).toBe(true); expect(wdOf(x.start)).toBeGreaterThan(0); } expect(breaks(st, 2027)!.length).toBeGreaterThanOrEqual(3); }
+    expect(terms('nt', 2027)).toBeNull();
+    expect(terms('act', 2027)!.map((t) => [t.start, t.end])).toEqual([['2027-02-02', '2027-04-09'], ['2027-04-28', '2027-07-02'], ['2027-07-20', '2027-09-24'], ['2027-10-12', '2027-12-17']]);
     expect(termStatus('qld', '2027-05-01')!.kind).toBe('term');
   });
   it('97 QLD show holidays on 44 dates, 8 NSW local holidays', () => {
@@ -127,8 +135,8 @@ describe('leave plan: totals, longest break, year end', () => {
     expect(p.longest!.off).toBe(Math.max(...p.blocks.map((b) => b.off)));
     expect(p.longest!.off).toBeLessThan(p.off);
   });
-  it('NSW and Victoria keep the Christmas bridge with 2028 unpublished (weekends only)', () => {
-    for (const s of ['nsw', 'vic'] as const) {
+  it('NSW keeps the Christmas bridge with 2028 unpublished (weekends only)', () => {
+    for (const s of ['nsw'] as const) {
       expect(basis(s, 2028)).toBeNull();
       const p = plan(s, 2027, 3);
       const xmas = p.blocks.find((b) => b.leaveFrom === '2027-12-29');

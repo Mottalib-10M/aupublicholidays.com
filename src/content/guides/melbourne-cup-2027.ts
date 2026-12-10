@@ -1,6 +1,6 @@
 import { defineGuide } from '../../lib/page-types';
 import { K, D, DW, DM, N, F } from '../_k';
-const cup = F('vic', 'cup'), c26 = F('vic', 'cup', 2026), c28 = K.nthWeekday(2028, 11, 2, 1), gfn = F('vic', 'grandfinal'), t = K.terms('vic', 2027)!;
+const cup = F('vic', 'cup'), c26 = F('vic', 'cup', 2026), c28 = F('vic', 'cup', 2028), gfn = F('vic', 'grandfinal'), t = K.terms('vic', 2027)!;
 const p1 = K.plan('vic', 2027, 1, 'cup');
 export default defineGuide({
   id: 'melbourne-cup-2027', group: 'days', order: 14, tool: 'lv', toolArg: { state: 'vic', leave: 1, year: 2027, near: 'cup' },
@@ -16,7 +16,7 @@ export default defineGuide({
     faqs: [
       { q: 'Is Melbourne Cup Day a public holiday outside Melbourne?', a: `It is a public holiday in every part of Victoria unless the local council has arranged a substitute day. Some councils outside metropolitan Melbourne replace it with their own show or cup day, and workers there get that day instead of ${DM(cup)}. Check your council's notice.` },
       { q: 'Is Melbourne Cup Day a holiday in other states?', a: 'No. Only Victoria declares it a public holiday. Elsewhere it is an ordinary working day; any time off to watch the race is a matter for your employer. NSW has local cup days of its own, such as the Albury Gold Cup, which apply only in their area.' },
-      { q: 'When is the Melbourne Cup in 2028?', a: `By the first-Tuesday rule it falls on ${DW(c28)}. Victoria has not published its 2028 public holidays yet, so this site does not list it as a holiday until the government confirms it, as it does every year.` },
+      { q: 'When is the Melbourne Cup in 2028?', a: `On ${DW(c28)}, the first Tuesday of November. Business Victoria has published its 2028 list with that date, so the tools on this site show it as a public holiday across Victoria, except where a council has arranged another local day.` },
     ],
     body: (h) => `
 <h2>Melbourne Cup 2027 and the four-day weekend</h2>
