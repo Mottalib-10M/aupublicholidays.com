@@ -131,7 +131,7 @@ describe('2. tableaux coupés à droite sur téléphone', () => {
         get textContent() { return childNodes.map((x) => x.n).join(''); }, colSpan: 1, a, childNodes,
         get firstChild() { return childNodes[0] ?? null; },
         appendChild: (x: Noeud) => { const p = x.parent as { childNodes: Noeud[] } | undefined; if (p) p.childNodes.splice(p.childNodes.indexOf(x), 1); x.parent = c; childNodes.push(x); return x; },
-        hasAttribute: (k: string) => k in a, setAttribute: (k: string, v: string) => { a[k] = v; },
+        hasAttribute: (k: string) => k in a, setAttribute: (k: string, v: string) => { a[k] = v; }, removeAttribute: (k: string) => { delete a[k]; },
       };
       childNodes.forEach((x) => { x.parent = c; });
       return c;
@@ -144,7 +144,7 @@ describe('2. tableaux coupés à droite sur téléphone', () => {
       rows: thead ? [head, ...body] : body, tHead: thead ? { rows: [head] } : null, tBodies: [{ rows: body }],
       get scrollWidth() { return deborde && !classes.has('empile') ? 700 : 350; }, clientWidth: 350,
       classList: { contains: (c: string) => classes.has(c), add: (...c: string[]) => c.forEach((x) => classes.add(x)), toggle: (c: string, on: boolean) => { if (on) classes.add(c); else classes.delete(c); } },
-      classes, hasAttribute: (k: string) => k in ta, setAttribute: (k: string, v: string) => { ta[k] = v; }, closest: (s: string) => (s === 'astro-island' && ile ? {} : null), addEventListener: () => {},
+      classes, hasAttribute: (k: string) => k in ta, setAttribute: (k: string, v: string) => { ta[k] = v; }, removeAttribute: (k: string) => { delete ta[k]; }, closest: (s: string) => (s === 'astro-island' && ile ? {} : null), addEventListener: () => {},
     };
     return t;
   }
