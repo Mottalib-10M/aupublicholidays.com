@@ -6,6 +6,8 @@ const by = dates.map((d) => ({ d, n: L.filter((x) => x.date === d).length })).so
 const rqs = L.filter((x) => x.event === 'Royal Queensland Show'), ekka = F('qld', 'ekka');
 const tw = L.find((x) => x.event.startsWith('Toowoomba'))!;
 const idx = L.findIndex((x) => x.event.startsWith('Toowoomba'));
+const top = (ev: string) => L.find((x) => x.event === ev)!.date;
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export default defineGuide({
   id: 'qld-show-holidays-2027', group: 'local', order: 30, tool: 'loc', toolArg: { set: 'qld', place: idx },
   related: ['qld-public-holidays-2027', 'nsw-local-public-holidays-2027', 'tas-regional-holidays-2027', 'long-weekends-2027'],
@@ -20,12 +22,16 @@ export default defineGuide({
     faqs: [
       { q: 'Why do some districts take the Royal Queensland Show on a Monday?', a: `The Ekka holiday in Brisbane is ${DW(ekka)}, but ${N(rqs.length)} districts outside Brisbane, such as Moreton Bay and Redland, have their Royal Queensland Show holiday on ${DW(rqs[0].date)}. Councils choose the day for their area, and many prefer a Monday that makes a long weekend.` },
       { q: 'What if my district is not on the list?', a: 'Then it has no show holiday in 2027, or its council asked for a different arrangement. Some districts choose another local event or none at all. The Queensland Government page is updated when a date changes, so check it close to the day if you are planning around it.' },
+      { q: 'When are the Ipswich, Toowoomba, Mackay and Bundaberg show holidays in 2027?', a: `On the Queensland Government 2027 list: Ipswich ${DW(top('Ipswich Annual Show'))}, Toowoomba ${DW(top('Toowoomba Royal Agricultural Show'))}, Mackay ${DW(top('Mackay Agricultural Show'))}, Bundaberg ${DW(top('Bundaberg Annual Show'))}, Townsville ${DW(top('Townsville Annual Show'))} and the Gold Coast ${DW(top('Gold Coast Show'))}. Each applies only in the area the list describes; the full table below gives every district.` },
       { q: 'Does a show holiday apply if I live in the district but work elsewhere?', a: 'As a rule the holiday follows where the work is done, not where you live. If you work in a district with a show holiday, it is a public holiday for that work; if you live there but work in Brisbane, your day off is the Brisbane one. Your award may add rules.' },
     ],
     body: (h) => `
 <h2>QLD show holidays 2027 month by month</h2>
 ${h.table(['Month', 'Show holidays'], [...new Set(dates.map((d) => d.slice(0, 7)))].map((m) => [MONTHS[Number(m.slice(5)) - 1], L.filter((x) => x.date.startsWith(m)).length]), 'Number of Queensland show holidays in each month of 2027', ['l', 'r'])}
 <p>The season runs from the summer shows of the Southern Downs, Stanthorpe first, to the last shows in ${MONTHS[Number(dates[dates.length - 1].slice(5, 7)) - 1]}. The list is the ${h.src('qld-show', 'Queensland Government 2027 show holiday list')}, used under ${h.src('qld-copyright', 'CC BY 4.0')}; we copy the district descriptions as written.</p>
+<h2>Every QLD show holiday 2027, district by district</h2>
+<p>All ${N(L.length)} entries of the 2027 list in date order, with the area each show holiday covers as the government describes it. Some shows, such as Mackay, Rockhampton or Townsville, appear more than once because the holiday covers several areas.</p>
+${h.table(['Date', 'Show', 'Area covered'], L.map((x) => [h.wday(x.date), esc(x.event), esc(x.area)]), 'QLD show holidays 2027: date, show and area, from the Queensland Government list', ['l', 'l', 'l'])}
 ${h.mini('lw', { t: 'Statewide long weekends in Queensland', d: { st: 2, y: 1 }, e: 'Showing Queensland in 2027' })}
 <h2>Show holidays and the statewide list</h2>
 <p>A show holiday adds to the ${h.a('qld-public-holidays-2027', 'QLD public holidays 2027')}; it never replaces one. With the Royal Queensland Show Monday on ${h.day(rqs[0].date)}, districts north of Brisbane get a long weekend in August, a month with no statewide holiday.</p>`,
