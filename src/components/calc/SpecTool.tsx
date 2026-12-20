@@ -58,7 +58,7 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
   const all = sIn ? optsOf(sIn, rv) : [], match = (t: string) => (t.trim() ? all.filter((o) => norm(o.text ?? o.label).includes(norm(t))) : []);
   const hits = q.trim() ? match(q) : all;
   const find = (t: string) => { setQ(t); const h = match(t); if (sIn && h.length && !h.some((o) => o.value === String(rv[sIn.id]))) set(sIn.id)(h[0].value); };
-  const msg = !q.trim() ? 'Or pick it in the list below.' : hits.length === 0 ? 'No area on the 2027 list matches. It may have no show holiday, or be listed under its council: see the full table below or the Queensland Government list.' : hits.length === 1 ? '1 area matches: shown in the result.' : `${hits.length} areas match: the first is shown, pick yours in the list.`;
+  const msg = !q.trim() ? 'Or pick it in the list below.' : hits.length === 0 ? 'No area on the 2027 list matches. It may have no show holiday, or be listed under its council: see the full table below or the Queensland Government list.' : hits.length === 1 ? '1 area matches: shown in the result.' : `${hits.length} areas match: pick yours in the list below.`;
   const field = (i: Input) => {
     const id = `${idPrefix}-${i.id}`;
     const cls = i.wide ? 'sm:col-span-2' : '';
