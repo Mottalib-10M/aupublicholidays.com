@@ -216,14 +216,14 @@ function locSpec(_l: Lang, arg?: Args): ToolSpec {
       return {
         label: `${x.event}, ${short(x.area)}`, value: dWeek(x.date), sub: x.hours ? `Hours: ${x.hours}` : set === 'qld' ? 'Show holiday for the district only' : undefined,
         // The area as the government words it (postcodes, exclusions), in full, next to the date.
-        rows: [...(set === 'qld' ? [['Area covered', x.area], ['Event', x.event]] as Array<[string, string]> : []), ['Other places off the same day', N(same.length)], ['Local holidays in this list for 2027', N(all.length)]],
+        rows: [...(set === 'qld' ? [['Area covered', x.area], ['Event', x.event], ['Status', `Published on the Queensland Government 2027 list (checked ${dLong(QLD_SHOW_CHECKED)})`]] as Array<[string, string]> : []), ['Other places off the same day', N(same.length)], ['Local holidays in this list for 2027', N(all.length)]],
         table: { caption: 'Same date elsewhere', headers: ['Place', 'Event'], rows: same.slice(0, 12).map((y) => [y.area, y.event]) },
         assume: `Showing ${short(x.area)}`, assumeHelp: `pick your ${lab.toLowerCase()} to see its day`,
         note: set === 'tas' ? 'Tasmania’s Statutory Holidays Act 2000, Schedule 1. Employers and councils may agree on another day.'
           : set === 'qld' ? `Source: Queensland Government, 2027 show holiday dates, compared line by line with the official list on ${dLong(QLD_SHOW_CHECKED)}. Only work done in the area described gets the day; where a town is split, the description decides, not the town name.`
             : 'As published by the state government. Only workers in the named area get the day.',
         ...(set === 'qld' ? {
-          links: [{ href: `${PATH.lw}?state=qld&year=2027`, label: 'See long weekends in Queensland' }, { href: PATH.qld, label: 'QLD statewide public holidays 2027' }],
+          links: [{ href: `${PATH.lw}?state=qld&year=2027`, label: 'See long weekends in Queensland' }, { href: PATH.qld, label: 'QLD statewide public holidays 2027' }, { href: 'https://www.qld.gov.au/recreation/travel/holidays/show', label: 'Official Queensland show holiday list' }],
           ics: { date: x.date, title: `${x.event} show holiday`, where: x.area },
         } : {}),
       };

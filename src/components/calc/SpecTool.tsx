@@ -89,6 +89,8 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
           )}
         </form>
         </div>
+        {/* Recherche sans réponse : aucun résultat périmé (l'ancienne zone ne reste pas affichée). */}
+        {sIn && q.trim() && hits.length === 0 ? <ResultCard label="No matching area" value="—" sub="Nothing on the 2027 list matches your search. Check the spelling, try the postcode or the council name, or use the full table below." /> :
         <ResultCard label={out.label} value={out.value} sub={out.sub}>
           <MentionExemple lang={lang} touched={touched} suppose={out.assume} aide={out.assumeHelp} modifiables={spec.inputs.length} className="mt-2" />
           <Rows rows={out.rows} />
@@ -100,7 +102,7 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
             </p>
           )}
           <ShareRow methodHref={methodHref} labels={ui} />
-        </ResultCard>
+        </ResultCard>}
       </div>
       {[out.table, ...(out.tables ?? [])].filter((x) => !!x).map((tb, ti) => (
         <div key={ti} className="mt-4 overflow-x-auto">
