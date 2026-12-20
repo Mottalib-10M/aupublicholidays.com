@@ -15,7 +15,9 @@ import type { Lang } from './format';
 import { STATES, STATE_NAME, STATE_SHORT, YEARS, HOL_NAME, holidays, basis, sourceOf, daysOff, weekdayCount, dateOf, type State, type Hol } from './engine/holidays';
 import { easterSunday, gaussSteps, addDays, wdOf } from './engine/days';
 import { longWeekends, plan, workingDays, weekdaysInYear } from './engine/leave';
-import { terms, breaks, weeksOf, QLD_SHOW_2027, NSW_LOCAL_2027, tasRegional } from './engine/terms';
+import { terms, breaks, weeksOf, QLD_SHOW_2027, QLD_SHOW_CHECKED, NSW_LOCAL_2027, tasRegional } from './engine/terms';
+// Liens écrits en dur : importer les routes ici ferait un cycle (routes → pages → contenus → cet outil) ; check-liens les contrôle.
+const PATH = { lw: '/en/long-weekends-2027/', qldShow: '/en/qld-show-holidays-2027/', qld: '/en/qld-public-holidays-2027/' };
 import { dWeek, dShort, span, days, dLong } from './dates';
 
 export type Args = Record<string, number | string>;
@@ -125,6 +127,8 @@ function lwSpec(_l: Lang, arg?: Args): ToolSpec {
         rows: lw.slice(0, 3).map((x) => [x.holidays.join(' + '), span(x.from, x.to)] as [string, string]),
         table: { caption: `Every long weekend of ${y} in ${STATE_NAME[s]}`, headers: ['From', 'To', 'Days', 'Because of'], rows: lw.map((x) => [dShort(x.from), dShort(x.to), N(x.days), x.holidays.join(', ')]), align: ['l', 'l', 'r', 'l'] },
         note: 'Saturday, Sunday and full-day public holidays of the state. Part-day and regional holidays are left out.', assume: `Showing ${STATE_NAME[s]}, ${y}`, assumeHelp: 'pick another state or year to see yours',
+        // Queensland: the district show day is not in this count; the way back to it sits under the result.
+        ...(s === 'qld' && y === 2027 ? { links: [{ href: PATH.qldShow, label: 'Add your district’s show holiday (QLD, by postcode)' }] } : {}),
       };
     },
   };
@@ -181,22 +185,47 @@ type Set3 = 'qld' | 'nsw' | 'tas';
 export const LOCAL_SETS: Record<Set3, () => Array<{ date: string; area: string; event: string; hours?: string }>> = {
   qld: () => QLD_SHOW_2027, nsw: () => NSW_LOCAL_2027, tas: () => tasRegional(2027),
 };
+/** Libellé d'une option du Queensland : la localité et le code postal d'abord, puis le show, puis le détail de la zone. */
+export function qldLabel(area: string, event: string): string {
+  const [h, ...rest] = area.split('—'), detail = rest.join('—').trim();
+  const head = h.replace(/^(Shire|City|Town) of /, '').replace(/ region$/i, '').trim();
+  const pc = detail.match(/\b4\d{3}\b/g);
+  // Un show qui porte déjà le nom de la localité (« Bundaberg Annual Show ») ne le répète pas.
+  const named = event.startsWith(head.split(' ')[0]), tail = pc ? pc.join(', ') : detail;
+  return named ? `${event}${tail ? ` · ${tail}` : ''}` : pc ? `${head} ${tail} · ${event}` : `${head} · ${event}${tail ? ` · ${tail}` : ''}`;
+}
+/** Fichier .ics d'une journée entière : VALUE=DATE, donc ni heure ni fuseau, le jour ne glisse pas. */
+export function icsOf(e: { date: string; title: string; where: string }): string {
+  const ymd = (d: string) => d.replace(/-/g, ''), esc = (t: string) => t.replace(/([\\;,])/g, '\\$1');
+  const fold = (l: string) => l.replace(/(.{70})(?=.)/g, '$1\r\n ');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//aupublicholidays.com//EN', 'BEGIN:VEVENT', `UID:${ymd(e.date)}-${e.title.replace(/\W+/g, '-').toLowerCase()}@aupublicholidays.com`, `DTSTAMP:${ymd(e.date)}T000000Z`,
+    `DTSTART;VALUE=DATE:${ymd(e.date)}`, `DTEND;VALUE=DATE:${ymd(addDays(e.date, 1))}`, fold(`SUMMARY:${esc(e.title)}`), fold(`LOCATION:${esc(e.where)}`), 'TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
 function locSpec(_l: Lang, arg?: Args): ToolSpec {
   const set = (String(arg?.set ?? 'qld')) as Set3;
   const list = LOCAL_SETS[set]().map((x, i) => ({ ...x, i })).sort((a, b) => a.area.localeCompare(b.area));
   const lab = set === 'qld' ? 'Show district' : set === 'nsw' ? 'Council area' : 'Region';
-  const short = (s: string) => (s.length > 70 ? `${s.slice(0, 67)}…` : s);
+  // Queensland : 40 caractères, soit deux lignes au plus à 320 px, pour que la liste garde la hauteur du champ de recherche.
+  const short = (s: string, n = 70) => (s.length > n ? `${s.slice(0, n - 3)}…` : s);
   return {
-    inputs: [{ kind: 'select', id: 'place', label: lab, def: String(arg?.place ?? list[0].i), options: list.map((x) => ({ value: String(x.i), label: short(`${x.area} (${x.event})`) })), wide: true }],
+    inputs: [{ kind: 'select', id: 'place', label: lab, def: String(arg?.place ?? list[0].i), wide: true, search: set === 'qld' ? 'Search by town, postcode or show' : undefined,
+      options: list.map((x) => ({ value: String(x.i), label: set === 'qld' ? short(qldLabel(x.area, x.event), 40) : short(`${x.area} (${x.event})`), text: `${x.area} ${x.event}${x.event === 'Royal Queensland Show' ? ' Ekka' : ''}` })) }],
     run: (v) => {
       const all = LOCAL_SETS[set](), x = all[Number(v.place)] ?? all[0];
       const same = all.filter((y) => y.date === x.date && y !== x);
       return {
         label: `${x.event}, ${short(x.area)}`, value: dWeek(x.date), sub: x.hours ? `Hours: ${x.hours}` : set === 'qld' ? 'Show holiday for the district only' : undefined,
-        rows: [['Other places off the same day', N(same.length)], ['Local holidays in this list for 2027', N(all.length)]],
+        // The area as the government words it (postcodes, exclusions), in full, next to the date.
+        rows: [...(set === 'qld' ? [['Area covered', x.area], ['Event', x.event]] as Array<[string, string]> : []), ['Other places off the same day', N(same.length)], ['Local holidays in this list for 2027', N(all.length)]],
         table: { caption: 'Same date elsewhere', headers: ['Place', 'Event'], rows: same.slice(0, 12).map((y) => [y.area, y.event]) },
         assume: `Showing ${short(x.area)}`, assumeHelp: `pick your ${lab.toLowerCase()} to see its day`,
-        note: set === 'tas' ? 'Tasmania’s Statutory Holidays Act 2000, Schedule 1. Employers and councils may agree on another day.' : 'As published by the state government. Only workers in the named area get the day.',
+        note: set === 'tas' ? 'Tasmania’s Statutory Holidays Act 2000, Schedule 1. Employers and councils may agree on another day.'
+          : set === 'qld' ? `Source: Queensland Government, 2027 show holiday dates, compared line by line with the official list on ${dLong(QLD_SHOW_CHECKED)}. Only work done in the area described gets the day; where a town is split, the description decides, not the town name.`
+            : 'As published by the state government. Only workers in the named area get the day.',
+        ...(set === 'qld' ? {
+          links: [{ href: `${PATH.lw}?state=qld&year=2027`, label: 'See long weekends in Queensland' }, { href: PATH.qld, label: 'QLD statewide public holidays 2027' }],
+          ics: { date: x.date, title: `${x.event} show holiday`, where: x.area },
+        } : {}),
       };
     },
   };

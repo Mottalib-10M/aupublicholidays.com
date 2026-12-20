@@ -44,9 +44,10 @@ export function ShareRow({ methodHref, labels }: { methodHref?: string; labels: 
   const copy = () => { try { navigator.clipboard?.writeText(lienPartage()); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* no clipboard */ } };
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-navy-600">
-      <button type="button" onClick={copy} className="underline hover:text-navy-900">{copied ? labels.copied : labels.copyLink}</button>
-      <button type="button" onClick={() => window.print()} className="underline hover:text-navy-900">{labels.print}</button>
-      {methodHref && <a href={methodHref} className="underline hover:text-navy-900">{labels.howComputed}</a>}
+      {/* Zones cliquables de 44 px de haut (17 px mesurés, avis du 2026-12-20). */}
+      <button type="button" onClick={copy} className="inline-flex min-h-11 items-center underline hover:text-navy-900">{copied ? labels.copied : labels.copyLink}</button>
+      <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center underline hover:text-navy-900">{labels.print}</button>
+      {methodHref && <a href={methodHref} className="inline-flex min-h-11 items-center underline hover:text-navy-900">{labels.howComputed}</a>}
     </div>
   );
 }

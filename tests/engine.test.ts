@@ -126,7 +126,7 @@ describe('Clock helpers and sources', () => {
 // Testeurs naïfs du 2026-11-14 : « 14 days off in a row » was a total over two breaks; NSW lost its Christmas
 // bridge (6 days for 3 leave days, against 10 in Queensland) because 2028 was unknown.
 import { getSpec } from '../src/lib/mini-specs';
-import { runTool } from '../src/lib/tool-specs';
+import { runTool, getTool, qldLabel, icsOf } from '../src/lib/tool-specs';
 describe('leave plan: totals, longest break, year end', () => {
   it('the total is the sum of the breaks and the longest break is named', () => {
     const p = plan('nsw', 2027, 5);
@@ -199,5 +199,46 @@ describe('holiday-page leave minis stay around their holiday', () => {
     expect(t.label).toContain('around Melbourne Cup Day');
     expect(t.table!.rows[0][3]).toContain('Melbourne Cup');
     expect(runTool('lv', 'en', { state: 'nsw', leave: 1, year: 2027, near: 'cup' }).value).toBe('Not a holiday here');
+  });
+});
+
+// Avis du 2026-12-20 : Bundaberg a deux dates selon le code postal ; un district du Queensland ne doit pas mener à NSW.
+describe('show holidays du Queensland, par code postal', () => {
+  const at = (re: RegExp) => String(QLD_SHOW_2027.findIndex((x) => re.test(`${x.area} ${x.event}`)));
+  const loc = (re: RegExp) => runTool('loc', 'en', { set: 'qld' }, { place: at(re) });
+  it('Bundaberg 4671, Bundaberg 4660/4670/4673, Dalby, Barcaldine', () => {
+    expect(loc(/postcode of 4671/).value).toBe('Monday 9 August 2027');
+    expect(loc(/4660, 4670 and 4673/).value).toBe('Thursday 27 May 2027');
+    expect(loc(/Dalby/).value).toBe('Friday 9 April 2027');
+    const b = loc(/Westech/);
+    expect(b.value).toBe('Friday 3 September 2027');
+    expect(b.rows[0]).toEqual(['Area covered', 'Barcaldine region—Barcaldine, Jericho and Aramac townships']);
+  });
+  it('libellés : la localité et le code postal d’abord, les deux Bundaberg distincts dès le début', () => {
+    expect(qldLabel('Bundaberg region—within the postcode of 4671', 'Royal Queensland Show')).toBe('Bundaberg 4671 · Royal Queensland Show');
+    expect(qldLabel('Bundaberg region—within the postcodes of 4660, 4670 and 4673', 'Bundaberg Annual Show')).toBe('Bundaberg Annual Show · 4660, 4670, 4673');
+    expect(qldLabel('Barcaldine region—Barcaldine, Jericho and Aramac townships', 'Westech Field Day').startsWith('Barcaldine · Westech Field Day · Barcaldine, Jericho')).toBe(true);
+  });
+  it('vers les longs week-ends : Queensland et 2027 transmis, jamais NSW ; et retour', () => {
+    const href = loc(/Dalby/).links![0].href;
+    expect(href).toContain('?state=qld&year=2027');
+    expect(href).not.toContain('nsw');
+    const lw = getTool('lw', 'en'), q = new URLSearchParams(href.split('?')[1]);
+    for (const i of lw.inputs) expect((i as { options: Array<{ value: string }> }).options.some((o) => o.value === q.get(i.id))).toBe(true);
+    const out = runTool('lw', 'en', undefined, { state: q.get('state')!, year: q.get('year')! });
+    expect(out.label).toBe('Long weekends 2027, QLD');
+    expect(out.links![0].href).toContain('qld-show-holidays-2027');
+    expect(runTool('lw', 'en').links).toBeUndefined();
+  });
+  it('export agenda : journée entière, sans heure ni fuseau', () => {
+    const ics = icsOf(loc(/4660, 4670 and 4673/).ics!);
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270527');
+    expect(ics).toContain('DTEND;VALUE=DATE:20270528');
+    expect(ics).not.toMatch(/TZID|DTSTART:\d{8}T/);
+  });
+  it('97 lignes, chacune avec un vrai nom de show', () => {
+    expect(QLD_SHOW_2027.length).toBe(97);
+    expect(QLD_SHOW_2027.filter((x) => !/^[A-Z]/.test(x.event) || !/^[A-Z]/.test(x.area)).map((x) => x.event)).toEqual([]);
+    expect(QLD_SHOW_2027.find((x) => /Theodore and Cracow/.test(x.area))!.event).toBe('Theodore Annual Show');
   });
 });
