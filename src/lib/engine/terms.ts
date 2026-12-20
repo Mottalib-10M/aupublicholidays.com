@@ -38,6 +38,8 @@ export function termStatus(st: State, iso: string): { kind: 'term'; term: Term; 
 
 /* ---------------------------------------------------------------- Local holidays */
 export interface Local { date: string; area: string; event: string; hours?: string }
+/** Dernière comparaison ligne à ligne avec la liste du gouvernement du Queensland (97 lignes identiques). */
+export const QLD_SHOW_CHECKED = '2026-12-20';
 export const QLD_SHOW_2027: Local[] = (QS as Array<{ date: string; district: string; event: string }>).map((x) => ({ date: x.date, area: x.district, event: x.event }));
 export const NSW_LOCAL_2027: Local[] = (NL as Array<{ date: string; area: string; event: string; hours: string }>).map((x) => ({ ...x }));
 /** Day before the n-th Saturday of a month (weekday w = 4 Thursday, 5 Friday). */
